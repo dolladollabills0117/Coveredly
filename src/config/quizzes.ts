@@ -5,7 +5,7 @@ import {
   AG_ADVISE, AG_EXPLAIN, AG_LEAD_TYPE, AG_LINES, AG_SPEED, CONTACT_METHODS, PH_COVERAGE, PH_DECISION, PH_EXPLAIN, PH_MATTERS, PH_TIMING,
 } from '../../supabase/functions/_shared/matching';
 import { countiesFor, countyKeysFor, STATE_NAMES } from './geo';
-import { LANGUAGES, languageOptionLabel, NO_LANGUAGE_PREFERENCE, OTHER_LANGUAGE } from './languages';
+import { LANGUAGES, languageOptionLabel, OTHER_LANGUAGE } from './languages';
 
 const LANGUAGE_NAMES = LANGUAGES.map((l) => l.name);
 
@@ -20,7 +20,7 @@ export const POLICYHOLDER_QUIZ: Question[] = [
   { id: 'contactMethod', type: 'single', title: 'How do you want to hear from your agent? 📩', options: [...CONTACT_METHODS],
     es: { title: '¿Cómo quieres que tu agente se comunique contigo? 📩' } },
   { id: 'language', type: 'dropdown', title: 'What language do you prefer? 🗣️', hint: 'The language you would like your agent to speak with you.',
-    options: [NO_LANGUAGE_PREFERENCE, ...LANGUAGE_NAMES, OTHER_LANGUAGE], otherLabel: OTHER_LANGUAGE, labelFor: languageOptionLabel,
+    options: [...LANGUAGE_NAMES, OTHER_LANGUAGE], otherLabel: OTHER_LANGUAGE, labelFor: languageOptionLabel,
     es: { title: '¿En qué idioma prefieres que te atiendan? 🗣️', hint: 'El idioma en el que quieres que tu agente hable contigo.' } },
   { id: 'explainStyle', type: 'single', title: 'How should your agent explain things? 💡', options: [...PH_EXPLAIN],
     es: { title: '¿Cómo quieres que tu agente te explique las cosas? 💡' } },

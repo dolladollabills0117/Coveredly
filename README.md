@@ -52,7 +52,7 @@ Any password works in demo mode. Profile → **Reset demo data** starts over.
 
 `supabase/functions/_shared/matching.ts` is a 1:1 port of the **Scores** formula in your `Coveredly_Matching_Sheet`:
 
-- **Hard rules** (agent is skipped if any fail): language matches (or "Either one is fine"), license verified, under the monthly cap, writes at least one line the person asked for, and **licensed in the person's state**. That last one is the location rule.
+- **Hard rules** (agent is skipped if any fail): language matches, license verified, under the monthly cap, writes at least one line the person asked for, and **licensed in the person's state**. That last one is the location rule.
 - **Score out of 100:** coverage fit 25, contact method 20, explanation style 15, decision style 15, timing fit 10, speed 15 if they chose "Fast answers" (otherwise 5).
 - **Tie-breaker** (new): same county first, then whichever agent has fewer matches this month.
 

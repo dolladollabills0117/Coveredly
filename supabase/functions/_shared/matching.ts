@@ -16,7 +16,7 @@
 export const CONTACT_METHODS = ['Text or chat 💬', 'Phone call 📞', 'Email 📧', 'Video or in person 🎥'] as const;
 export const PH_COVERAGE = ['Auto', 'Home', 'Renters', 'Condo', 'Umbrella', 'Landlord / dwelling fire', 'Life', 'Not sure yet'] as const;
 export const PH_LANGUAGES = ['English', 'Spanish', 'Either one is fine', 'Other'] as const;
-/** Stored value for "No preference" on the language question (same as the sheet's "Either one is fine"). */
+/** Old "no preference" answer. No longer offered in the app or Tally, but older answers with it still match anyone. */
 export const NO_LANGUAGE_PREFERENCE = 'Either one is fine';
 /** States Coveredly serves, with their postal abbreviations. */
 export const STATE_ABBR: Record<string, string> = { 'New Jersey': 'NJ', 'New York': 'NY', Pennsylvania: 'PA', Connecticut: 'CT' };

@@ -36,7 +36,7 @@ interface DB {
   session: string | null;
 }
 
-const KEY = 'coveredly-demo-v8';
+const KEY = 'coveredly-demo-v9';
 const AUTO_APPROVE = false; // mirrors the sheet: admin approves every match by hand
 const now = () => new Date().toISOString();
 const ago = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
@@ -84,7 +84,7 @@ function seed(): DB {
     explainStyle: 'Walk me through it with examples', decisionStyle: "Show me 2 or 3 and I'll pick", timing: 'ASAP', mattersMost: 'Someone I can trust', ...o,
   });
   const policyholders = [
-    ph('u-ph1', 'policyholder@demo.com', 'Alex Rivera', { coverage: ['Auto', 'Renters'], language: 'Either one is fine', phone: '(973) 555-0188' }),
+    ph('u-ph1', 'policyholder@demo.com', 'Alex Rivera', { coverage: ['Auto', 'Renters'], language: 'English', phone: '(973) 555-0188' }),
     ph('u-ph2', 'sam@demo.com', 'Sam Okafor', { coverage: ['Home', 'Umbrella'], timing: 'Within a month', mattersMost: 'Fast answers', phone: '(862) 555-0102' }),
     ph('u-ph3', 'dana@demo.com', 'Dana Lee', { coverage: ['Condo'], language: 'Spanish', contactMethod: 'Email 📧', timing: 'In 1 to 3 months', phone: '(201) 555-0177' }),
     ph('u-ph4', 'chris@demo.com', 'Chris Moreno', { coverage: ['Auto', 'Life'], county: 'Hudson', mattersMost: 'Best price' }),
