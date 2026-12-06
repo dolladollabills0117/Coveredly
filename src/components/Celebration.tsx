@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { Animated, Dimensions, Easing, Modal, Platform, StyleSheet, View } from 'react-native';
+import { useI18n } from '../i18n';
 import { api } from '../lib/backend';
 import { useLive } from '../lib/hooks';
 import { localNotify } from '../lib/push';
@@ -51,6 +52,7 @@ function Confetti() {
 /** Watches for new "Established" notifications and throws a party on whichever side is signed in. */
 export function CelebrationHost() {
   const { data } = useLive(() => api.listNotifications().catch(() => [] as AppNotification[]));
+  const { t, lang } = useI18n();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [scale] = useState(() => new Animated.Value(0.6));
   const current = data?.find((n) => n.kind === 'established' && !n.read && !dismissed.includes(n.id)) ?? null;
@@ -74,17 +76,17 @@ export function CelebrationHost() {
         <Confetti key={current.id} />
         <Animated.View style={[st.card, { transform: [{ scale }] }]}>
           <View style={st.badge}><Ionicons name="heart" size={40} color={colors.white} /></View>
-          <H1 style={{ textAlign: 'center' }}>{current.title}</H1>
-          <Body style={{ textAlign: 'center', color: colors.inkSoft }}>{current.body}</Body>
+          <H1 style={{ textAlign: 'center' }}>{lang === 'es' ? t('celebrate.title') : current.title}</H1>
+          <Body style={{ textAlign: 'center', color: colors.inkSoft }}>{lang === 'es' ? t('celebrate.body') : current.body}</Body>
           <View style={st.steps}>
-            {['Call', 'Quote', 'Policy', 'Review'].map((t) => (
-              <View key={t} style={st.step}>
+            {([t('celebrate.call'), t('celebrate.quote'), t('celebrate.policy'), t('celebrate.review')]).map((label) => (
+              <View key={label} style={st.step}>
                 <Ionicons name="checkmark-circle" size={22} color={colors.green} />
-                <Body style={st.stepText}>{t}</Body>
+                <Body style={st.stepText}>{label}</Body>
               </View>
             ))}
           </View>
-          <Button title="Celebrate 🧡" onPress={close} style={{ alignSelf: 'stretch' }} />
+          <Button title={t('celebrate.button')} onPress={close} style={{ alignSelf: 'stretch' }} />
         </Animated.View>
       </View>
     </Modal>

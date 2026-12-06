@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
-import { timeAgo } from '../lib/hooks';
+import { useI18n } from '../i18n';
 import { colors, fonts } from '../lib/theme';
 import { MILESTONES, type Match } from '../lib/types';
 import { Body, Small } from './ui';
@@ -20,6 +20,7 @@ export function MilestoneDots({ match }: { match: Match }) {
 
 /** Vertical timeline used on lead / agent detail screens. */
 export function MilestoneTimeline({ match }: { match: Match }) {
+  const { t, ago } = useI18n();
   return (
     <View>
       {MILESTONES.map((x, i) => {
@@ -34,8 +35,8 @@ export function MilestoneTimeline({ match }: { match: Match }) {
               {!last && <View style={[st.bar, done ? { backgroundColor: colors.orange } : null]} />}
             </View>
             <View style={{ paddingBottom: last ? 0 : 18, flex: 1, paddingTop: 5 }}>
-              <Body style={{ fontFamily: fonts.semibold }}>{x.label}</Body>
-              <Small>{done ? `Done ${timeAgo(done)}` : x.by === 'agent' ? 'Logged by the agent' : 'Left by the policyholder'}</Small>
+              <Body style={{ fontFamily: fonts.semibold }}>{t(`milestone.${x.key}`)}</Body>
+              <Small>{done ? t('milestone.done', { ago: ago(done) }) : x.by === 'agent' ? t('milestone.byAgent') : t('milestone.byPh')}</Small>
             </View>
           </View>
         );

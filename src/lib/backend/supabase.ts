@@ -51,6 +51,7 @@ const foundingFromRow = (r: any, p?: any): FoundingRequest => ({
 const phFromRow = (r: any): PolicyholderQuiz => ({
   fullName: '', state: r.state, county: r.county ?? undefined, zip: r.zip ?? undefined, coverage: r.coverage, language: r.language,
   contactMethod: r.contact_method, explainStyle: r.explain_style, decisionStyle: r.decision_style, timing: r.timing, mattersMost: r.matters_most,
+  appLanguage: r.app_language === 'es' ? 'es' : 'en',
 });
 
 async function hydrate(rows: any[]): Promise<Match[]> {
@@ -148,7 +149,7 @@ export const supabaseBackend: Backend = {
     const s = supabaseClient(); const id = await uidOrThrow();
     ok(await s.from('policyholders').upsert({
       user_id: id, state: q.state, county: q.county, zip: q.zip, coverage: q.coverage, language: q.language, contact_method: q.contactMethod,
-      explain_style: q.explainStyle, decision_style: q.decisionStyle, timing: q.timing, matters_most: q.mattersMost,
+      explain_style: q.explainStyle, decision_style: q.decisionStyle, timing: q.timing, matters_most: q.mattersMost, app_language: q.appLanguage ?? 'en',
     }));
     ok(await s.from('profiles').update({ full_name: q.fullName, phone: q.phone, quiz_done: true }).eq('id', id));
   },
@@ -302,6 +303,7 @@ export const supabaseBackend: Backend = {
       const mine = (matches.data ?? []).filter((m: any) => m.agent_id === a.user_id);
       return { id: a.user_id, fullName: p?.full_name ?? '', email: p?.email ?? '', license: a.license, verified: a.verified, monthlyCap: a.monthly_cap,
         plan: a.plan_status === 'active' ? a.plan : a.plan_status ? `${a.plan} (${a.plan_status})` : null,
+        licensedStates: a.licensed_states ?? [],
         matchedThisMonth: mine.filter((m: any) => m.approved_at?.startsWith(month) && m.status !== 'replaced').length,
         closed: mine.filter((m: any) => m.m_sold).length,
         standing: standings.get(a.user_id)!, termsAcceptedAt: a.terms_accepted_at, termsVersion: a.terms_version };

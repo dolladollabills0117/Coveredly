@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { LowFitCard } from '../../components/LowFitCard';
 import { MilestoneDots, progressOf } from '../../components/Milestones';
 import { Body, Card, Eyebrow, H2, H3, IconBubble, Pill, Row, Screen, Small } from '../../components/ui';
-import { POLICY_TYPES } from '../../config/policies';
+import { POLICY_TYPES, policyText, type PolicyType } from '../../config/policies';
+import { useI18n, type Lang } from '../../i18n';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/backend';
 import { useLive } from '../../lib/hooks';
@@ -12,22 +13,27 @@ import { colors, fonts, radius, space } from '../../lib/theme';
 import type { PolicyholderQuiz } from '../../lib/types';
 import { useMyMatch } from '../../lib/useMyMatch';
 
+function PolicyTile({ p, highlight, lang }: { p: PolicyType; highlight?: boolean; lang: Lang }) {
+  const tx = policyText(p, lang);
+  return (
+    <Card onPress={() => router.push(`/policy/${p.id}`)} style={[st.tile, highlight && { borderColor: colors.orange, borderWidth: 1.5 }]}>
+      <IconBubble name={p.icon as any} bg={highlight ? colors.orange : colors.orangeSoft} color={highlight ? colors.white : colors.orange} />
+      <H3 style={{ marginTop: space(3) }} numberOfLines={2}>{tx.name}</H3>
+      <Small numberOfLines={2} style={{ marginTop: 2 }}>{tx.tagline}</Small>
+    </Card>
+  );
+}
+
 export default function PolicyholderHome() {
   const { user } = useAuth();
+  const { t, lang, opt } = useI18n();
   const { data: quiz } = useLive(() => api.getMyQuiz() as Promise<PolicyholderQuiz | null>);
   const { match } = useMyMatch();
   const wants = new Set(quiz?.coverage ?? []);
   const recommended = POLICY_TYPES.filter((p) => wants.has(p.matchLine));
   const more = POLICY_TYPES.filter((p) => !wants.has(p.matchLine));
   const initials = (user?.fullName ?? '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-
-  const PolicyTile = ({ p, highlight }: { p: (typeof POLICY_TYPES)[number]; highlight?: boolean }) => (
-    <Card onPress={() => router.push(`/policy/${p.id}`)} style={[st.tile, highlight && { borderColor: colors.orange, borderWidth: 1.5 }]}>
-      <IconBubble name={p.icon as any} bg={highlight ? colors.orange : colors.orangeSoft} color={highlight ? colors.white : colors.orange} />
-      <H3 style={{ marginTop: space(3) }}>{p.name}</H3>
-      <Small numberOfLines={2} style={{ marginTop: 2 }}>{p.tagline}</Small>
-    </Card>
-  );
+  const state = quiz?.state ? opt(quiz.state) : '';
 
   return (
     <Screen>
@@ -35,9 +41,9 @@ export default function PolicyholderHome() {
       <Row style={{ marginBottom: space(6) }}>
         <View style={st.avatar}><Body style={st.avatarText}>{initials}</Body></View>
         <View style={{ flex: 1 }}>
-          <Small>Welcome back</Small>
+          <Small>{t('home.welcome')}</Small>
           <H2>{user?.fullName}</H2>
-          <Small>{quiz?.county ? `${quiz.county} County, ` : ''}{quiz?.state ?? 'New Jersey'}</Small>
+          {!!state && <Small>{quiz?.county ? t('home.county', { county: quiz.county, state }) : state}</Small>}
         </View>
       </Row>
 
@@ -46,9 +52,9 @@ export default function PolicyholderHome() {
         <Card style={{ backgroundColor: colors.ink }} onPress={() => router.push('/policyholder/agent')}>
           <Row>
             <View style={{ flex: 1, gap: 4 }}>
-              <Eyebrow>Next step</Eyebrow>
-              <H3 style={{ color: colors.white }}>Find your agent match</H3>
-              <Small style={{ color: '#BDB3A9' }}>One licensed NJ agent, picked for how you like to work.</Small>
+              <Eyebrow>{t('home.nextStep')}</Eyebrow>
+              <H3 style={{ color: colors.white }}>{t('home.findMatch')}</H3>
+              <Small style={{ color: '#BDB3A9' }}>{t('home.findMatchSub')}</Small>
             </View>
             <Ionicons name="arrow-forward-circle" size={40} color={colors.orange} />
           </Row>
@@ -60,8 +66,8 @@ export default function PolicyholderHome() {
           <Row>
             <IconBubble name="hourglass-outline" />
             <View style={{ flex: 1 }}>
-              <H3>We're finding your match</H3>
-              <Small>Our team hand-checks every match. You'll get a notification soon.</Small>
+              <H3>{t('home.finding')}</H3>
+              <Small>{t('home.findingSub')}</Small>
             </View>
           </Row>
         </Card>
@@ -74,11 +80,11 @@ export default function PolicyholderHome() {
                 <Body style={[st.avatarText, { color: colors.white, fontSize: 17 }]}>{match.agent?.fullName.split(' ').map((w) => w[0]).join('')}</Body>
               </View>
               <View style={{ flex: 1 }}>
-                <Small>Your agent</Small>
+                <Small>{t('home.yourAgent')}</Small>
                 <H3>{match.agent?.fullName}</H3>
               </View>
             </Row>
-            {match.status === 'established' ? <Pill label="Established 🎉" tone="green" /> : <Pill label={`${progressOf(match)}/4`} tone="orange" />}
+            {match.status === 'established' ? <Pill label={t('home.established')} tone="green" /> : <Pill label={`${progressOf(match)}/4`} tone="orange" />}
           </Row>
           <View style={{ marginTop: space(4) }}><MilestoneDots match={match} /></View>
         </Card>
@@ -86,14 +92,14 @@ export default function PolicyholderHome() {
 
       {recommended.length > 0 && (
         <>
-          <H2 style={{ marginTop: space(8) }}>Recommended for you</H2>
-          <Small style={{ marginTop: 4, marginBottom: space(4) }}>Based on what you told us. Tap to learn more.</Small>
-          <View style={st.grid}>{recommended.map((p) => <PolicyTile key={p.id} p={p} highlight />)}</View>
+          <H2 style={{ marginTop: space(8) }}>{t('home.recommended')}</H2>
+          <Small style={{ marginTop: 4, marginBottom: space(4) }}>{t('home.recommendedSub')}</Small>
+          <View style={st.grid}>{recommended.map((p) => <PolicyTile key={p.id} p={p} highlight lang={lang} />)}</View>
         </>
       )}
-      <H2 style={{ marginTop: space(8) }}>{recommended.length ? 'Other coverage to consider' : 'Coverage you may need'}</H2>
-      <Small style={{ marginTop: 4, marginBottom: space(4) }}>Personal lines we can match you for in New Jersey.</Small>
-      <View style={st.grid}>{more.map((p) => <PolicyTile key={p.id} p={p} />)}</View>
+      <H2 style={{ marginTop: space(8) }}>{recommended.length ? t('home.other') : t('home.mayNeed')}</H2>
+      <Small style={{ marginTop: 4, marginBottom: space(4) }}>{t('home.otherSub')}</Small>
+      <View style={st.grid}>{more.map((p) => <PolicyTile key={p.id} p={p} lang={lang} />)}</View>
     </Screen>
   );
 }

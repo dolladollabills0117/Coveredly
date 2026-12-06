@@ -44,6 +44,9 @@ export default function LeadDetail() {
         </Row>
         <H1>{p?.fullName}</H1>
         <Small>{q?.county ? `${q.county} County, ` : ''}{q?.state}{q?.zip ? ` ${q.zip}` : ''}</Small>
+        {q?.appLanguage === 'es' && (
+          <View style={{ marginTop: 4 }}><Pill label="Took the quiz in Spanish" tone="orange" icon="language-outline" /></View>
+        )}
       </View>
 
       {m.status === 'established' && (

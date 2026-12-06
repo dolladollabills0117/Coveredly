@@ -149,7 +149,11 @@ export type AgentQuiz = Omit<AgentProfile, 'id' | 'name' | 'verified' | 'matched
   license: string;
   phone?: string;
 };
-export type PolicyholderQuiz = PolicyholderProfile & { fullName: string; phone?: string; zip?: string };
+export type PolicyholderQuiz = PolicyholderProfile & {
+  fullName: string; phone?: string; zip?: string;
+  /** Language they used the app in ('en' or 'es'), so the agent knows. */
+  appLanguage?: 'en' | 'es';
+};
 
 export interface PendingMatch {
   match: Match;
@@ -186,6 +190,7 @@ export interface AdminAgent {
   monthlyCap: number;
   closed: number;
   plan?: string | null; // plan name + status, e.g. "Dialogue"
+  licensedStates: string[];
   standing: Standing;
   termsAcceptedAt?: string | null;
   termsVersion?: string | null;

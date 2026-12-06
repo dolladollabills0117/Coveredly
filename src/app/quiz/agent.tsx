@@ -13,7 +13,7 @@ export default function AgentQuiz() {
       onDone={async (a) => {
         await api.saveAgentQuiz({
           fullName: user?.fullName ?? '', license: a.license as string, phone: (a.phone as string) || undefined,
-          licensedStates: ['New Jersey'], counties: (a.counties as string[]) ?? [], contactMethod: a.contactMethod as string,
+          licensedStates: a.licensedStates as string[], counties: (a.counties as string[]) ?? [], contactMethod: a.contactMethod as string,
           languages: a.languages as string[], explains: a.explains as string, advises: a.advises as string, speed: a.speed as string,
           bestLeadType: a.bestLeadType as string, lines: a.lines as string[],
         });

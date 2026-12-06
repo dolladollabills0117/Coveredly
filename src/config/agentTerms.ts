@@ -1,12 +1,12 @@
 /**
  * Coveredly Agent Terms of Service.
- * ⚠️ Draft written to protect Coveredly until your New Jersey attorney reviews it.
+ * ⚠️ Draft written to protect Coveredly until your attorney reviews it (Coveredly now serves NJ, NY, PA and CT).
  * When you change this text, bump AGENT_TERMS_VERSION in
  * supabase/functions/_shared/standing.ts so every agent is asked to agree again.
  */
 import { AGENT_TERMS_VERSION, STANDARDS } from '../../supabase/functions/_shared/standing';
 
-export const AGENT_TERMS_UPDATED = 'November 12, 2026';
+export const AGENT_TERMS_UPDATED = 'December 6, 2026';
 export { AGENT_TERMS_VERSION };
 
 export const AGENT_TERMS_SECTIONS: { title: string; body: string[] }[] = [
@@ -19,7 +19,7 @@ export const AGENT_TERMS_SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '2. Eligibility and Licensing',
     body: [
-      'You must hold an active New Jersey insurance producer license with authority for each line of insurance you tell us you write, and keep it active while you use the Services. You must tell us within 5 business days if your license lapses, is suspended or revoked, or becomes subject to disciplinary action. We may verify your license at any time, and we do not match agents until we have verified them.',
+      'You must hold an active insurance producer license, in good standing, in each state where you ask to receive leads (New Jersey, New York, Pennsylvania or Connecticut), with authority for each line of insurance you tell us you write, and keep each license active while you use the Services. You will only be matched with Policyholders who live in a state where you are licensed. You must tell us within 5 business days if any license lapses, is suspended or revoked, or becomes subject to disciplinary action. We may verify your licenses at any time, including through your National Producer Number (NPN), and we do not match agents until we have verified them.',
       'If you are appointed with one or more carriers or are a captive agent, you are responsible for confirming that your carrier agreements permit you to receive referrals and leads from Coveredly.',
     ],
   },
@@ -63,7 +63,7 @@ export const AGENT_TERMS_SECTIONS: { title: string; body: string[] }[] = [
     title: '8. Use of Policyholder Information',
     body: [
       'Policyholder information is shared with you solely so you can provide the requested insurance services to that Policyholder. You may not sell, rent, share, transfer or disclose it to anyone else, add it to any list for unrelated marketing, or use it for any other purpose.',
-      'You are solely responsible for complying with all laws that apply to your contact with Policyholders and your handling of their information, including the Telephone Consumer Protection Act, Do Not Call rules, CAN-SPAM, New Jersey insurance laws and regulations, and privacy and data security laws. You must honor any request from a Policyholder to stop contacting them, keep their information secure, and promptly tell us of any unauthorized access to it.',
+      'You are solely responsible for complying with all laws that apply to your contact with Policyholders and your handling of their information, including the Telephone Consumer Protection Act, Do Not Call rules, CAN-SPAM, the insurance laws and regulations of each state where you serve Policyholders, and privacy and data security laws. You must honor any request from a Policyholder to stop contacting them, keep their information secure, and promptly tell us of any unauthorized access to it.',
     ],
   },
   {

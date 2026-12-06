@@ -7,7 +7,7 @@
  */
 
 /** Bump this (YYYY-MM-DD) whenever src/config/agentTerms.ts changes. Agents are asked to agree again. */
-export const AGENT_TERMS_VERSION = '2026-11-12';
+export const AGENT_TERMS_VERSION = '2026-12-06';
 
 export const STANDARDS = {
   contactWithinHours: 72, // reach every new lead within 3 days

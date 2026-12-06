@@ -16,6 +16,10 @@
 export const CONTACT_METHODS = ['Text or chat 💬', 'Phone call 📞', 'Email 📧', 'Video or in person 🎥'] as const;
 export const PH_COVERAGE = ['Auto', 'Home', 'Renters', 'Condo', 'Umbrella', 'Landlord / dwelling fire', 'Life', 'Not sure yet'] as const;
 export const PH_LANGUAGES = ['English', 'Spanish', 'Either one is fine', 'Other'] as const;
+/** Stored value for "No preference" on the language question (same as the sheet's "Either one is fine"). */
+export const NO_LANGUAGE_PREFERENCE = 'Either one is fine';
+/** States Coveredly serves, with their postal abbreviations. */
+export const STATE_ABBR: Record<string, string> = { 'New Jersey': 'NJ', 'New York': 'NY', Pennsylvania: 'PA', Connecticut: 'CT' };
 export const PH_EXPLAIN = ['Keep it short and simple', 'Walk me through it with examples', 'Give me every detail'] as const;
 export const PH_DECISION = ['Tell me the best option', "Show me 2 or 3 and I'll pick", "Give me everything and I'll research it"] as const;
 export const PH_TIMING = ['ASAP', 'Within a month', 'In 1 to 3 months', 'Just looking around'] as const;
@@ -45,7 +49,7 @@ export interface PolicyholderProfile {
 export interface AgentProfile {
   id: string;
   name: string;
-  verified: boolean; // admin checked the NJ license
+  verified: boolean; // admin checked their producer license (NPN)
   subscribed?: boolean; // has an active paid plan (false = never matched)
   licensedStates: string[]; // location hard rule
   counties?: string[]; // optional, used only to break ties
@@ -101,7 +105,7 @@ export const MATCHING_CONFIG = {
   /** Location hard rule: agent must be licensed in the policyholder's state. */
   requireLicensedInState: true,
   /** States Coveredly currently serves (the quiz turns everyone else away). */
-  servedStates: ['New Jersey'],
+  servedStates: ['New Jersey', 'New York', 'Pennsylvania', 'Connecticut'],
 };
 
 const has = (haystack: string, needle: string) => haystack.toLowerCase().includes(needle.toLowerCase());
@@ -131,7 +135,7 @@ export function scoreAgent(ph: PolicyholderProfile, ag: AgentProfile, cfg = MATC
   if (!ag.verified) reasons.push('Agent not verified');
   if (ag.subscribed === false) reasons.push('No active plan');
   if (!(ag.matchedThisMonth < ag.monthlyCap)) reasons.push('Agent is at monthly cap');
-  const langOk = ph.language === 'Either one is fine' || has(ag.languages.join(', '), ph.language);
+  const langOk = ph.language === NO_LANGUAGE_PREFERENCE || has(ag.languages.join(', '), ph.language);
   if (!langOk) reasons.push(`Doesn't speak ${ph.language}`);
   if (!(need === 0 || haveLines > 0)) reasons.push("Doesn't write any requested line");
   if (cfg.requireLicensedInState && !ag.licensedStates.some((s) => s.toLowerCase() === ph.state.toLowerCase()))
@@ -164,8 +168,11 @@ export function rankAgents(ph: PolicyholderProfile, agents: AgentProfile[], cfg 
     .sort((x, y) => {
       if (y.score !== x.score) return y.score - x.score;
       const ax = byId.get(x.agentId)!, ay = byId.get(y.agentId)!;
-      const cx = +!!(ph.county && ax.counties?.includes(ph.county));
-      const cy = +!!(ph.county && ay.counties?.includes(ph.county));
+      // Agents' counties are stored as "Essex, NJ" so same-named counties in different states don't mix.
+      const key = ph.county ? `${ph.county}, ${STATE_ABBR[ph.state] ?? ph.state}` : '';
+      const serves = (a: AgentProfile) => !!key && !!a.counties?.some((c) => c === key || c === ph.county);
+      const cx = +serves(ax);
+      const cy = +serves(ay);
       if (cy !== cx) return cy - cx;
       return ax.matchedThisMonth - ay.matchedThisMonth;
     });

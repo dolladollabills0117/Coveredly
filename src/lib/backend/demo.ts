@@ -36,7 +36,7 @@ interface DB {
   session: string | null;
 }
 
-const KEY = 'coveredly-demo-v7';
+const KEY = 'coveredly-demo-v8';
 const AUTO_APPROVE = false; // mirrors the sheet: admin approves every match by hand
 const now = () => new Date().toISOString();
 const ago = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
@@ -50,6 +50,7 @@ function seed(): DB {
     mk('u-ag1', 'agent', 'agent@demo.com', 'Maria Delgado'),
     mk('u-ag2', 'agent', 'jordan@demo.com', 'Jordan Park'),
     mk('u-ag3', 'agent', 'priya@demo.com', 'Priya Shah'),
+    mk('u-ag4', 'agent', 'carmen@demo.com', 'Carmen Reyes'),
     mk('u-ph1', 'policyholder', 'policyholder@demo.com', 'Alex Rivera'),
     mk('u-ph2', 'policyholder', 'sam@demo.com', 'Sam Okafor'),
     mk('u-ph3', 'policyholder', 'dana@demo.com', 'Dana Lee'),
@@ -63,15 +64,20 @@ function seed(): DB {
   const base = { verified: true, licensedStates: ['New Jersey'], monthlyCap: 6 };
   const agents: AgentRow[] = [
     { ...base, id: 'u-ag1', userId: 'u-ag1', name: 'Maria Delgado', email: 'agent@demo.com', license: '1234567', phone: '(973) 555-0141',
-      counties: ['Essex', 'Hudson'], contactMethod: 'Text or chat 💬', languages: ['English', 'Spanish'], explains: 'With examples and stories',
+      counties: ['Essex, NJ', 'Hudson, NJ'], licensedStates: ['New Jersey', 'New York'], contactMethod: 'Text or chat 💬', languages: ['English', 'Spanish'], explains: 'With examples and stories',
       advises: 'I present 2 or 3 options', speed: 'Within an hour', bestLeadType: 'Ready to buy now', lines: ['Auto', 'Home, renters or condo', 'Umbrella'], matchedThisMonth: 3, plan: 'founding', planStatus: 'active', termsAcceptedAt: ago(30 * 24), termsVersion: AGENT_TERMS_VERSION },
-    { ...base, id: 'u-ag2', userId: 'u-ag2', name: 'Jordan Park', email: 'jordan@demo.com', license: '2345678', counties: ['Bergen'],
+    { ...base, id: 'u-ag2', userId: 'u-ag2', name: 'Jordan Park', email: 'jordan@demo.com', license: '2345678', counties: ['Bergen, NJ'], licensedStates: ['New Jersey', 'New York'],
       contactMethod: 'Phone call 📞', languages: ['English', 'Korean'], explains: 'Short and simple', advises: 'I recommend the best fit',
       speed: 'Same day', bestLeadType: 'Renewing soon', lines: ['Auto', 'Home, renters or condo', 'Landlord / dwelling fire', 'Life'], matchedThisMonth: 1, plan: 'dialogue', planStatus: 'active', termsAcceptedAt: ago(20 * 24), termsVersion: AGENT_TERMS_VERSION,
       warningAt: ago(9 * 24), warningReason: 'A matched lead has gone more than 3 days without any contact. Please reach out to every new lead within 3 days.' },
-    { ...base, id: 'u-ag3', userId: 'u-ag3', name: 'Priya Shah', email: 'priya@demo.com', license: '3456789', verified: false, counties: ['Middlesex'],
+    { ...base, id: 'u-ag3', userId: 'u-ag3', name: 'Priya Shah', email: 'priya@demo.com', license: '3456789', verified: false, counties: ['Middlesex, NJ'], licensedStates: ['New Jersey', 'Pennsylvania'],
       contactMethod: 'Email 📧', languages: ['English', 'Hindi'], explains: 'Every detail', advises: 'I lay it all out and they choose',
       speed: 'Next business day', bestLeadType: 'Still shopping around', lines: ['Life', 'Umbrella'], matchedThisMonth: 0 },
+    { ...base, id: 'u-ag4', userId: 'u-ag4', name: 'Carmen Reyes', email: 'carmen@demo.com', license: '18765432', phone: '(203) 555-0150',
+      licensedStates: ['Connecticut', 'New York'], counties: ['Fairfield, CT', 'New Haven, CT', 'Westchester, NY'],
+      contactMethod: 'Text or chat 💬', languages: ['English', 'Spanish', 'Portuguese'], explains: 'With examples and stories',
+      advises: 'I present 2 or 3 options', speed: 'Within an hour', bestLeadType: 'Ready to buy now', lines: ['Auto', 'Home, renters or condo'],
+      matchedThisMonth: 0, plan: 'fluency', planStatus: 'active', termsAcceptedAt: ago(10 * 24), termsVersion: AGENT_TERMS_VERSION },
   ];
   const ph = (userId: string, email: string, fullName: string, o: Partial<PolicyholderQuiz>) => ({
     userId, email, fullName, state: 'New Jersey', county: 'Essex', coverage: ['Auto'], language: 'English', contactMethod: 'Text or chat 💬',
@@ -333,7 +339,7 @@ export const demoBackend: Backend = {
       advises: q.advises, speed: q.speed, bestLeadType: q.bestLeadType, lines: q.lines,
     });
     const usr = d.users.find((x) => x.id === u.id)!; usr.quizDone = true; usr.fullName = q.fullName;
-    log(d, 'match_suggested', q.fullName, `New agent ${q.fullName} finished the quiz. Verify NJ license #${q.license}.`);
+    log(d, 'match_suggested', q.fullName, `New agent ${q.fullName} finished the quiz. Verify NPN ${q.license} in ${q.licensedStates.join(', ')}.`);
     await save();
   },
   async savePolicyholderQuiz(q) {
@@ -547,7 +553,7 @@ export const demoBackend: Backend = {
     m.createdAt = now();
     const a = nameOf(d, agentId);
     notify(d, agentId, { kind: 'matched', title: 'New lead matched ⚡', body: `${p.fullName} is ready to hear from you. Reach out fast!`, matchId });
-    notify(d, m.policyholderId, { kind: 'matched', title: 'You have a match! 🧡', body: `Meet ${a}, your licensed NJ agent.`, matchId });
+    notify(d, m.policyholderId, { kind: 'matched', title: 'You have a match! 🧡', body: `Meet ${a}, your licensed agent.`, matchId });
     log(d, 'match_approved', 'Admin', `You matched ${p.fullName} with ${a}`, matchId);
     await save();
   },
@@ -597,6 +603,7 @@ export const demoBackend: Backend = {
       return {
         id: a.id, fullName: a.name, email: row.email, license: row.license, verified: a.verified, matchedThisMonth: a.matchedThisMonth,
         plan: row.plan && row.planStatus === 'active' ? planById(row.plan)?.name : null,
+        licensedStates: row.licensedStates,
         monthlyCap: a.monthlyCap, closed: d.matches.filter((m) => m.agentId === a.id && m.milestones.sold).length,
         standing: standingFor(d, a.id), termsAcceptedAt: row.termsAcceptedAt ?? null, termsVersion: row.termsVersion ?? null,
       };

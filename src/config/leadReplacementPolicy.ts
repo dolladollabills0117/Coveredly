@@ -12,7 +12,7 @@ export const LEAD_REPLACEMENT_POLICY = {
   reasons: [
     { id: 'bad_contact', label: 'Wrong or disconnected phone / email' },
     { id: 'unreachable', label: "Couldn't reach them after several tries" },
-    { id: 'out_of_area', label: 'Lives outside New Jersey' },
+    { id: 'out_of_area', label: 'Lives outside NJ, NY, PA and CT' },
     { id: 'not_shopping', label: "Says they never asked / aren't shopping" },
     { id: 'duplicate', label: 'Already my client, or a duplicate lead' },
     { id: 'wrong_line', label: "Needs a line I don't write (e.g. commercial)" },

@@ -5,14 +5,16 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextIn
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PolkaDots } from '../../components/PolkaDots';
 import { Body, H3, Small } from '../../components/ui';
+import { useI18n } from '../../i18n';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/backend';
-import { timeAgo, useLive } from '../../lib/hooks';
+import { useLive } from '../../lib/hooks';
 import { colors, fonts, radius, space } from '../../lib/theme';
 
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { t, ago } = useI18n();
   const { data: m } = useLive(() => api.getMatch(id), [id]);
   const { data: msgs } = useLive(() => api.listMessages(id), [id]);
   const [text, setText] = useState('');
@@ -34,7 +36,7 @@ export default function Chat() {
         <Pressable onPress={() => router.back()} hitSlop={12}><Ionicons name="chevron-back" size={26} color={colors.ink} /></Pressable>
         <View style={{ flex: 1 }}>
           <H3>{other}</H3>
-          <Small>{user?.role === 'agent' ? 'Your Coveredly lead' : 'Your Coveredly agent'}</Small>
+          <Small>{user?.role === 'agent' ? t('chat.yourLead') : t('chat.yourAgent')}</Small>
         </View>
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -43,7 +45,7 @@ export default function Chat() {
           data={msgs ?? []}
           keyExtractor={(x) => x.id}
           contentContainerStyle={{ padding: space(4), gap: 8 }}
-          ListEmptyComponent={<Small style={{ textAlign: 'center', marginTop: space(10) }}>Say hi 👋 Messages stay private between you two.</Small>}
+          ListEmptyComponent={<Small style={{ textAlign: 'center', marginTop: space(10) }}>{t('chat.empty')}</Small>}
           renderItem={({ item }) => {
             const mine = item.senderId === user?.id;
             return (
@@ -51,13 +53,13 @@ export default function Chat() {
                 <View style={[st.bubble, mine ? st.mine : st.theirs]}>
                   <Body style={{ color: mine ? colors.white : colors.ink }}>{item.body}</Body>
                 </View>
-                <Small style={{ fontSize: 11, marginTop: 2, marginHorizontal: 6 }}>{timeAgo(item.createdAt)}</Small>
+                <Small style={{ fontSize: 11, marginTop: 2, marginHorizontal: 6 }}>{ago(item.createdAt)}</Small>
               </View>
             );
           }}
         />
         <View style={st.composer}>
-          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor="#A8998B" style={st.input} multiline onSubmitEditing={send} />
+          <TextInput value={text} onChangeText={setText} placeholder={t('chat.placeholder')} placeholderTextColor="#A8998B" style={st.input} multiline onSubmitEditing={send} />
           <Pressable onPress={send} disabled={!text.trim()} style={[st.send, !text.trim() && { opacity: 0.4 }]}>
             <Ionicons name="arrow-up" size={22} color={colors.white} />
           </Pressable>

@@ -84,7 +84,7 @@ export default function ChoosePlan() {
       <Eyebrow>Last step</Eyebrow>
       <H1 style={{ marginTop: 6 }}>Choose your plan</H1>
       <Body style={{ color: colors.inkSoft, marginTop: 8, marginBottom: space(6) }}>
-        Every lead is a real New Jersey resident matched to how you work. You only get matched once your plan is active.
+        Every lead is a real person in NJ, NY, PA or CT, matched to how you work. You only get matched once your plan is active.
       </Body>
 
       <View style={{ gap: space(3) }}>

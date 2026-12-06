@@ -1,5 +1,5 @@
 // Sanity checks: the TypeScript port must give the same numbers as the Google Sheet formula.
-import { fitSummary, scoreAgent, suggestAgent, type AgentProfile, type PolicyholderProfile } from '../supabase/functions/_shared/matching.ts';
+import { fitSummary, rankAgents, scoreAgent, suggestAgent, type AgentProfile, type PolicyholderProfile } from '../supabase/functions/_shared/matching.ts';
 import assert from 'node:assert/strict';
 import { computeStanding } from '../supabase/functions/_shared/standing.ts';
 import { computeInsights } from '../src/lib/insights.ts';
@@ -64,7 +64,19 @@ const warned = computeStanding({ now, reviewScores: [], leads: [], warningAt: ag
 assert.equal(warned.status, 'warning');
 assert.equal(warned.warningDaysLeft, 20);
 assert.equal(computeStanding({ now, reviewScores: [], leads: [], warningAt: ago(31) }).warningDaysLeft, 0);
+// ---- Four states (NJ, NY, PA, CT)
+const nyPh = { ...ph, state: 'New York', county: 'Essex' };
+assert.equal(scoreAgent(nyPh, base).score, -1); // base agent only licensed in NJ
+assert.ok(scoreAgent(nyPh, { ...base, licensedStates: ['New Jersey', 'New York'] }).score > 0);
+// County tie-break uses "County, ST" so Essex NY doesn't match Essex NJ
+const twin = (id: string, counties: string[]) => ({ ...perfect, id, licensedStates: ['New Jersey', 'New York'], counties });
+assert.equal(rankAgents(nyPh, [twin('nj-essex', ['Essex, NJ']), twin('ny-essex', ['Essex, NY'])])[0].agentId, 'ny-essex');
+const ctPh = { ...ph, state: 'Connecticut', county: 'Fairfield' };
+assert.equal(rankAgents(ctPh, [twin('x', []), { ...twin('ct', ['Fairfield, CT']), licensedStates: ['Connecticut'] }].map((a) => ({ ...a, licensedStates: ['Connecticut'] })))[0].agentId, 'ct');
+assert.equal(scoreAgent({ ...ph, language: 'Either one is fine' }, { ...base, languages: ['Korean'] }).score > 0, true); // no preference
+assert.equal(scoreAgent({ ...ph, language: 'Korean' }, { ...base, languages: ['English', 'Korean'] }).score > 0, true);
 console.log('✓ matching formula matches the Google Sheet (16 checks)');
+console.log('✓ four-state + language matching (6 checks)');
 // A brand-new lead (matched today, not contacted yet) doesn't count against staying in touch
 const fresh = computeStanding({ now, reviewScores: [], leads: [
   { status: 'active', matchedAt: ago(30), contactedAt: ago(29.9), lastTouchAt: ago(1) },

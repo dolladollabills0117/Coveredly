@@ -16,10 +16,18 @@ export const PRIVACY_SUMMARY = {
   agent: [
     'We never sell your information, and we never share it for advertising.',
     'Your name and contact details go only to the policyholders you are matched with.',
-    'Your NJ producer license number is used solely to verify you and is never shown to anyone.',
+    'Your National Producer Number (NPN) is used solely to verify your licenses and is never shown to anyone.',
     'Card payments are handled by our payment processor. We never see or store your card number.',
   ],
 };
+
+/** Spanish summary for policyholders (the full legal text stays in English for now). */
+export const PRIVACY_SUMMARY_ES = [
+  'Nunca vendemos tu información y nunca la compartimos para publicidad.',
+  'Tu nombre y tus datos de contacto solo se comparten con una persona: el agente con licencia que te asignemos, y solo después de aprobar la coincidencia.',
+  'Tus respuestas se usan para encontrarte un agente. Tu agente solo ve lo que le ayuda a atenderte.',
+  'Puedes eliminar tu cuenta y tus datos en cualquier momento desde tu Perfil.',
+];
 
 export const PRIVACY_SECTIONS: { title: string; body: string[] }[] = [
   {
@@ -34,7 +42,7 @@ export const PRIVACY_SECTIONS: { title: string; body: string[] }[] = [
     body: [
       'Account Information. Your name, email address, telephone number (if provided), and password credentials.',
       'Questionnaire Responses. For Policyholders: state, county and ZIP code of residence; the types of coverage sought; preferred language; and communication, explanation, decision-making, and timing preferences. For Agents: communication and advisory style, languages spoken, lines of authority written, geographic service area, and lead preferences.',
-      'Professional Credentials. For Agents: New Jersey insurance producer license number, which is used solely to verify licensure.',
+      'Professional Credentials. For Agents: National Producer Number (NPN) and the states in which you are licensed, which are used solely to verify licensure.',
       'Relationship and Activity Data. Messages exchanged through the Services; relationship milestones (such as initial contact, quotes, policy placement, and reviews); ratings; lead quality reports; and related timestamps.',
       'Payment Information. Agent subscription payments are processed by our third-party payment processor. Coveredly does not receive or store full payment card numbers. We retain only limited billing records, such as subscription plan, status, and transaction identifiers.',
       'Device Information. Push-notification tokens and limited technical information necessary to deliver and secure the Services.',
@@ -49,7 +57,7 @@ export const PRIVACY_SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '4. No Sale or Sharing of Personal Information',
     body: [
-      'Coveredly does not sell, rent, lease, or trade personal information to any third party, and does not share personal information for cross-context behavioral advertising or targeted advertising, as those terms are defined under applicable law, including the New Jersey Data Privacy Act. We do not provide personal information to data brokers, lead resellers, marketers, or insurance carriers.',
+      'Coveredly does not sell, rent, lease, or trade personal information to any third party, and does not share personal information for cross-context behavioral advertising or targeted advertising, as those terms are defined under applicable law, including, where applicable, the New Jersey Data Privacy Act and the Connecticut Data Privacy Act. We do not provide personal information to data brokers, lead resellers, marketers, or insurance carriers.',
     ],
   },
   {
@@ -90,7 +98,7 @@ export const PRIVACY_SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '10. Your Rights and Choices',
     body: [
-      'Subject to applicable law, including the New Jersey Data Privacy Act, you may have the right to: confirm whether we process your personal information; access, correct, or delete it; obtain a portable copy; and opt out of the sale of personal information, targeted advertising, or certain profiling (Coveredly does not engage in these activities).',
+      'Subject to applicable law, including, where applicable, the New Jersey Data Privacy Act and the Connecticut Data Privacy Act, you may have the right to: confirm whether we process your personal information; access, correct, or delete it; obtain a portable copy; and opt out of the sale of personal information, targeted advertising, or certain profiling (Coveredly does not engage in these activities).',
       'You may delete your account at any time in the app under Profile → Delete my account. To exercise any other right, email ' + PRIVACY_CONTACT + '. We will respond within the time required by law, and you may appeal any decision by replying to our response. We will not discriminate against you for exercising your rights.',
     ],
   },

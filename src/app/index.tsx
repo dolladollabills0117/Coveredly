@@ -5,12 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Logo } from '../components/Logo';
 import { PolkaDots } from '../components/PolkaDots';
 import { Body, H1, H3, Small, tap } from '../components/ui';
+import { LanguageSwitch, useI18n } from '../i18n';
 import { homeFor, useAuth } from '../lib/auth';
 import { isDemo } from '../lib/backend';
 import { colors, fonts, radius, shadow, space } from '../lib/theme';
 
 export default function Welcome() {
   const { user } = useAuth();
+  const { t } = useI18n();
   if (user === undefined) return null;
   if (user) return <Redirect href={homeFor(user)} />;
 
@@ -19,20 +21,23 @@ export default function Welcome() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.peach }}>
       <PolkaDots />
       <View style={{ flex: 1, padding: space(6), justifyContent: 'space-between' }}>
-        <Logo />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <Logo />
+          <LanguageSwitch />
+        </View>
         <View>
           <H1 style={{ fontSize: 48, lineHeight: 54 }}>
             Insurance.{'\n'}Made <H1 style={{ fontSize: 48, lineHeight: 54, color: colors.orange, fontFamily: fonts.displayItalic }}>Human.</H1>
           </H1>
           <Body style={{ marginTop: space(4), color: colors.inkSoft, fontSize: 17, lineHeight: 26 }}>
-            One licensed New Jersey agent who fits how you like to talk, the coverage you need, and where you live. No spam, ever.
+            {t('welcome.sub')}
           </Body>
         </View>
         <View style={{ gap: space(3) }}>
-          <Path role="policyholder" icon="shield-checkmark-outline" title="I'm looking for coverage" body="Take the 2-minute quiz and meet your agent" />
-          <Path role="agent" icon="briefcase-outline" title="I'm a licensed agent" body="Get matched leads that fit how you sell" />
-          <Pressable onPress={() => router.push('/privacy')} style={{ alignItems: 'center' }}><Small style={{ textDecorationLine: 'underline' }}>Privacy Policy</Small></Pressable>
-          {isDemo && <Small style={{ textAlign: 'center', marginTop: 4 }}>Demo mode · try agent@demo.com, policyholder@demo.com or admin@getcoveredly.com</Small>}
+          <Path role="policyholder" icon="shield-checkmark-outline" title={t('welcome.ph.title')} body={t('welcome.ph.body')} />
+          <Path role="agent" icon="briefcase-outline" title={t('welcome.ag.title')} body={t('welcome.ag.body')} />
+          <Pressable onPress={() => router.push('/privacy')} style={{ alignItems: 'center' }}><Small style={{ textDecorationLine: 'underline' }}>{t('common.privacy')}</Small></Pressable>
+          {isDemo && <Small style={{ textAlign: 'center', marginTop: 4 }}>{t('welcome.demo')}</Small>}
         </View>
       </View>
     </SafeAreaView>

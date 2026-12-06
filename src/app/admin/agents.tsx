@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
+import { STATE_ABBR } from '../../../supabase/functions/_shared/matching';
 import { STANDARDS } from '../../../supabase/functions/_shared/standing';
 import { HalfCircle, STANDING_LABEL } from '../../components/StandingCard';
 import { Body, Button, Card, Eyebrow, H1, H2, H3, Pill, Row, Screen, Small, Toggle } from '../../components/ui';
@@ -55,7 +56,7 @@ export default function Agents() {
 
       <H2 style={{ marginTop: space(6), fontSize: 22 }}>All agents</H2>
       <Small style={{ marginTop: 4, marginBottom: space(4) }}>
-        Turn on Verified only after you check their NJ license on the state&apos;s license search. Agents get matched only when they&apos;re verified and have an active plan.
+        Turn on Verified only after you check their license (by NPN) in each state they picked. Agents get matched only when they&apos;re verified and have an active plan.
         Agents who need attention are listed first.
       </Small>
       <View style={{ gap: space(3) }}>
@@ -97,7 +98,8 @@ function AgentCard({ a }: { a: AdminAgent }) {
       <Row style={{ justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
           <H3>{a.fullName}</H3>
-          <Small>{a.email} · NJ #{a.license}</Small>
+          <Small>{a.email} · NPN {a.license}</Small>
+          <Small>Licensed in {a.licensedStates.map((s) => STATE_ABBR[s] ?? s).join(', ') || 'no states yet'}</Small>
         </View>
         {s.status !== 'removed' && (
           <View style={{ alignItems: 'center' }}>
