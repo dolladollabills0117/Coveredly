@@ -15,9 +15,7 @@
 
 export const CONTACT_METHODS = ['Text or chat 💬', 'Phone call 📞', 'Email 📧', 'Video or in person 🎥'] as const;
 export const PH_COVERAGE = ['Auto', 'Home', 'Renters', 'Condo', 'Umbrella', 'Landlord / dwelling fire', 'Life', 'Not sure yet'] as const;
-export const PH_LANGUAGES = ['English', 'Spanish', 'Either one is fine', 'Other'] as const;
-/** Old "no preference" answer. No longer offered in the app or Tally, but older answers with it still match anyone. */
-export const NO_LANGUAGE_PREFERENCE = 'Either one is fine';
+export const PH_LANGUAGES = ['English', 'Spanish', 'Other'] as const;
 /** States Coveredly serves, with their postal abbreviations. */
 export const STATE_ABBR: Record<string, string> = { 'New Jersey': 'NJ', 'New York': 'NY', Pennsylvania: 'PA', Connecticut: 'CT' };
 export const PH_EXPLAIN = ['Keep it short and simple', 'Walk me through it with examples', 'Give me every detail'] as const;
@@ -135,7 +133,7 @@ export function scoreAgent(ph: PolicyholderProfile, ag: AgentProfile, cfg = MATC
   if (!ag.verified) reasons.push('Agent not verified');
   if (ag.subscribed === false) reasons.push('No active plan');
   if (!(ag.matchedThisMonth < ag.monthlyCap)) reasons.push('Agent is at monthly cap');
-  const langOk = ph.language === NO_LANGUAGE_PREFERENCE || has(ag.languages.join(', '), ph.language);
+  const langOk = has(ag.languages.join(', '), ph.language);
   if (!langOk) reasons.push(`Doesn't speak ${ph.language}`);
   if (!(need === 0 || haveLines > 0)) reasons.push("Doesn't write any requested line");
   if (cfg.requireLicensedInState && !ag.licensedStates.some((s) => s.toLowerCase() === ph.state.toLowerCase()))

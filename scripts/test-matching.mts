@@ -23,7 +23,7 @@ assert.equal(scoreAgent(ph, { ...base, matchedThisMonth: 6 }).score, -1);
 assert.equal(scoreAgent(ph, { ...base, subscribed: false }).score, -1);
 assert.equal(scoreAgent(ph, { ...base, lines: ['Life'] }).score, -1);
 assert.equal(scoreAgent(ph, { ...base, licensedStates: ['New York'] }).score, -1);
-assert.equal(scoreAgent({ ...ph, language: 'Either one is fine' }, { ...base, languages: ['English'] }).score, 57.5);
+assert.equal(scoreAgent({ ...ph, language: 'Either one is fine' }, { ...base, languages: ['English'] }).score, -1); // old "no preference" answer no longer matches anyone
 // Perfect agent = 100
 const perfect = { ...base, id: 'p', contactMethod: 'Text or chat 💬', explains: 'With examples and stories', speed: 'Within an hour',
   bestLeadType: 'Ready to buy now', lines: ['Auto', 'Home, renters or condo'] };
@@ -73,7 +73,7 @@ const twin = (id: string, counties: string[]) => ({ ...perfect, id, licensedStat
 assert.equal(rankAgents(nyPh, [twin('nj-essex', ['Essex, NJ']), twin('ny-essex', ['Essex, NY'])])[0].agentId, 'ny-essex');
 const ctPh = { ...ph, state: 'Connecticut', county: 'Fairfield' };
 assert.equal(rankAgents(ctPh, [twin('x', []), { ...twin('ct', ['Fairfield, CT']), licensedStates: ['Connecticut'] }].map((a) => ({ ...a, licensedStates: ['Connecticut'] })))[0].agentId, 'ct');
-assert.equal(scoreAgent({ ...ph, language: 'Either one is fine' }, { ...base, languages: ['Korean'] }).score > 0, true); // no preference
+assert.equal(scoreAgent({ ...ph, language: 'Korean' }, { ...base, languages: ['English'] }).score, -1);
 assert.equal(scoreAgent({ ...ph, language: 'Korean' }, { ...base, languages: ['English', 'Korean'] }).score > 0, true);
 console.log('✓ matching formula matches the Google Sheet (16 checks)');
 console.log('✓ four-state + language matching (6 checks)');

@@ -371,7 +371,6 @@ export const OPTION_ES: Record<string, string> = {
   Pennsylvania: 'Pensilvania',
   Connecticut: 'Connecticut',
   'Another state': 'Otro estado',
-  'Either one is fine': 'Sin preferencia',
   'Other (type it in)': 'Otro (escríbelo)',
   // fit summary labels
   'Writes the coverage you need': 'Ofrece la cobertura que necesitas',
@@ -383,7 +382,7 @@ export const OPTION_ES: Record<string, string> = {
 };
 
 /** English display tweaks for stored values. */
-const OPTION_EN: Record<string, string> = { 'Either one is fine': 'No preference' };
+const OPTION_EN: Record<string, string> = {};
 
 /** Spanish names of languages (shown next to the native name). */
 export const LANGUAGE_ES: Record<string, string> = {
