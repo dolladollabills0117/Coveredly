@@ -11,13 +11,14 @@ export default function Approvals() {
   const { data } = useLive(() => api.listPendingMatches());
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<Record<string, string>>({});
 
   return (
     <Screen>
       <Eyebrow>Admin</Eyebrow>
       <H1 style={{ marginTop: 4 }}>Match approvals</H1>
       <Small style={{ marginTop: 6, marginBottom: space(6) }}>
-        Matches under 80% go to the policyholder first: they choose to match anyway or wait in the queue. The formula ranks every agent (hard rules: language, verified license, licensed in their state, under monthly cap, writes a line they need). Contact info is shared only after you approve.
+        Matches under 80% go to the policyholder first: they choose to match anyway or wait in the queue. The formula ranks every agent (hard rules: language, verified license, licensed in their state, under monthly cap, writes a line they need). Agents within 5 points of the best fit count as equally good, and the one who has used the least of their plan this month goes first. Suggestions waiting here count toward an agent's cap. Contact info is shared only after you approve.
       </Small>
       {data && data.length === 0 && <Empty icon="checkmark-done-outline" title="All caught up" body="New policyholders will show up here as soon as they finish the quiz." />}
       <View style={{ gap: space(4) }}>
@@ -53,7 +54,13 @@ export default function Approvals() {
                 })}
               </View>
               <Button title={!choice ? 'No eligible agent' : p.queue === 'approval' ? 'Approve match' : 'Match anyway'} disabled={!choice} loading={busy === p.match.id} style={{ marginTop: space(4) }}
-                onPress={async () => { setBusy(p.match.id); try { await api.approveMatch(p.match.id, choice!); } finally { setBusy(null); } }} />
+                onPress={async () => {
+                  setBusy(p.match.id); setError({ ...error, [p.match.id]: '' });
+                  try { await api.approveMatch(p.match.id, choice!); }
+                  catch (e) { setError({ ...error, [p.match.id]: e instanceof Error ? e.message : 'Could not approve this match.' }); }
+                  finally { setBusy(null); }
+                }} />
+              {!!error[p.match.id] && <Small style={{ marginTop: 8, color: colors.red }}>{error[p.match.id]}</Small>}
             </Card>
           );
         })}

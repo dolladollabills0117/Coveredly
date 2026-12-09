@@ -59,6 +59,7 @@ export interface AgentProfile {
   bestLeadType: string;
   lines: string[]; // AG_LINES values
   monthlyCap: number;
+  /** Matches approved this month, plus earlier suggestions still waiting for approval (so no one goes over the cap). */
   matchedThisMonth: number;
 }
 
@@ -156,12 +157,24 @@ export function scoreAgent(ph: PolicyholderProfile, ag: AgentProfile, cfg = MATC
 }
 
 /**
- * Ranks every agent. Highest score wins (same as MAX + MATCH on the Matches tab).
- * Ties are broken by: same county first, then the agent with fewer matches this month.
+ * Agents whose fit is within this many points of the best fit count as "about equally good".
+ * Among them, the match goes to whoever has used the least of their monthly plan so far.
+ */
+export const NEAR_TIE_POINTS = 5;
+
+/** Share of the agent's monthly plan used so far (0 = none, 1 = full). */
+const planUsed = (a: AgentProfile) => (a.monthlyCap > 0 ? a.matchedThisMonth / a.monthlyCap : 1);
+
+/**
+ * Ranks every agent. Highest score wins (same as MAX + MATCH on the Matches tab), with one
+ * fairness rule: agents within NEAR_TIE_POINTS of the best score are treated as equally good,
+ * and the one who has used the least of their monthly plan goes first. A clearly better fit
+ * always wins, and sharing never drops a match below the 80% "good match" line.
+ * Exact ties are broken by: same county first, then the agent with fewer matches this month.
  */
 export function rankAgents(ph: PolicyholderProfile, agents: AgentProfile[], cfg = MATCHING_CONFIG) {
   const byId = new Map(agents.map((a) => [a.id, a]));
-  return agents
+  const sorted = agents
     .map((a) => scoreAgent(ph, a, cfg))
     .sort((x, y) => {
       if (y.score !== x.score) return y.score - x.score;
@@ -174,6 +187,15 @@ export function rankAgents(ph: PolicyholderProfile, agents: AgentProfile[], cfg 
       if (cy !== cx) return cy - cx;
       return ax.matchedThisMonth - ay.matchedThisMonth;
     });
+
+  const best = sorted[0];
+  if (!best || best.score < 0) return sorted;
+  const floor = Math.max(best.score - NEAR_TIE_POINTS, best.score >= GOOD_MATCH_THRESHOLD ? GOOD_MATCH_THRESHOLD : -Infinity);
+  const near = sorted.filter((r) => r.score >= 0 && r.score >= floor);
+  if (near.length < 2) return sorted;
+  // Stable sort: same plan usage keeps the order above (higher score, then county).
+  near.sort((x, y) => planUsed(byId.get(x.agentId)!) - planUsed(byId.get(y.agentId)!));
+  return [...near, ...sorted.filter((r) => !near.includes(r))];
 }
 
 /** Returns the suggested agent, or null for "No eligible agent". */

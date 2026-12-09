@@ -232,14 +232,22 @@ function hydrate(d: DB, m: DB['matches'][number], viewer: User): Match {
   };
 }
 
-function agentProfiles(d: DB): AgentProfile[] {
+/**
+ * Agent profiles for the formula. Pass a policyholder to also count suggestions made before theirs
+ * that are still waiting for approval (first come, first served), so no one goes over their cap.
+ */
+function agentProfiles(d: DB, forPolicyholder?: string): AgentProfile[] {
   const month = new Date().toISOString().slice(0, 7);
+  const own = forPolicyholder ? d.matches.filter((m) => m.policyholderId === forPolicyholder && ['pending_approval', 'low_fit', 'waiting'].includes(m.status)).at(-1) : undefined;
+  const cutoff = own?.createdAt ?? '9999';
   return d.agents.map((a) => ({
     ...a,
     subscribed: a.planStatus === 'active',
     monthlyCap: planById(a.plan)?.leads ?? a.monthlyCap,
     matchedThisMonth: Math.max(a.matchedThisMonth,
-      d.matches.filter((m) => m.agentId === a.userId && AGENT_VISIBLE.includes(m.status) && m.status !== 'replaced' && m.createdAt.startsWith(month)).length),
+      d.matches.filter((m) => m.agentId === a.userId && AGENT_VISIBLE.includes(m.status) && m.status !== 'replaced' && m.createdAt.startsWith(month)).length)
+      + (forPolicyholder ? d.matches.filter((m) => m.agentId === a.userId && m.status === 'pending_approval'
+        && m.policyholderId !== forPolicyholder && m.createdAt < cutoff).length : 0),
   }));
 }
 
@@ -247,7 +255,7 @@ function agentProfiles(d: DB): AgentProfile[] {
 /** Best eligible agent for a policyholder right now (or null). */
 function bestFor(d: DB, policyholderId: string, excludeAgent?: string) {
   const p = d.policyholders.find((x) => x.userId === policyholderId)!;
-  const ranked = rankAgents(p, agentProfiles(d).filter((a) => a.id !== excludeAgent));
+  const ranked = rankAgents(p, agentProfiles(d, policyholderId).filter((a) => a.id !== excludeAgent));
   const top = ranked[0] && ranked[0].score >= 0 ? ranked[0] : null;
   return { p, top, fit: top ? fitSummary(top, p) : undefined };
 }
@@ -526,11 +534,10 @@ export const demoBackend: Backend = {
 
   async listPendingMatches(): Promise<PendingMatch[]> {
     const d = await load(); const u = await me();
-    const profiles = agentProfiles(d);
     const order = { pending_approval: 0, low_fit: 1, waiting: 2 } as Record<string, number>;
     return d.matches.filter((m) => m.status in order).sort((a, b) => order[a.status] - order[b.status]).map((m) => {
       const p = d.policyholders.find((x) => x.userId === m.policyholderId)!;
-      const ranked = rankAgents(p, profiles);
+      const ranked = rankAgents(p, agentProfiles(d, m.policyholderId));
       const top = ranked[0]?.score >= 0 ? ranked[0] : null;
       return {
         queue: m.status === 'pending_approval' ? 'approval' as const : m.status === 'low_fit' ? 'deciding' as const : 'waiting' as const,
@@ -545,7 +552,10 @@ export const demoBackend: Backend = {
     const d = await load();
     const m = d.matches.find((x) => x.id === matchId)!;
     const p = d.policyholders.find((x) => x.userId === m.policyholderId)!;
-    const scored = rankAgents(p, agentProfiles(d)).find((r) => r.agentId === agentId);
+    const scored = rankAgents(p, agentProfiles(d, p.userId)).find((r) => r.agentId === agentId);
+    const ag = agentProfiles(d).find((a) => a.id === agentId);
+    if (ag && ag.matchedThisMonth >= ag.monthlyCap)
+      throw new Error(`${nameOf(d, agentId)} has already used all ${ag.monthlyCap} matches on their plan this month. Pick another agent.`);
     m.matchedBy = m.agentId === agentId ? 'Formula' : 'Admin';
     m.agentId = agentId;
     m.score = scored?.score ?? m.score;

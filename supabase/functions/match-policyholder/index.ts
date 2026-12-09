@@ -17,17 +17,25 @@ async function rankFor(db: SupabaseClient, policyholderId: string) {
   const { data: ph } = await db.from('policyholders').select('*').eq('user_id', policyholderId).single();
   if (!ph) return null;
   const monthStart = new Date(); monthStart.setUTCDate(1); monthStart.setUTCHours(0, 0, 0, 0);
-  const [{ data: agents }, { data: counts }, { data: names }] = await Promise.all([
+  const [{ data: agents }, { data: counts }, { data: pending }, { data: own }, { data: names }] = await Promise.all([
     db.from('agents').select('*'),
     db.from('matches').select('agent_id').in('status', ['active', 'established', 'reported']).gte('approved_at', monthStart.toISOString()),
+    db.from('matches').select('agent_id, policyholder_id, created_at').eq('status', 'pending_approval').not('agent_id', 'is', null),
+    db.from('matches').select('created_at').eq('policyholder_id', policyholderId).in('status', ['pending_approval', 'low_fit', 'waiting'])
+      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
     db.from('profiles').select('id, full_name').in('role', ['agent', 'policyholder']),
   ]);
+  // First come, first served: suggestions made before this person's still use up the agent's monthly spots,
+  // so several people waiting for approval can't push one agent over their cap.
+  const cutoff = own?.created_at ?? '9999';
+  const held = (pending ?? []).filter((p: any) => p.policyholder_id !== policyholderId && p.created_at < cutoff);
   const nameById = new Map((names ?? []).map((n: any) => [n.id, n.full_name]));
   const profiles: AgentProfile[] = (agents ?? []).map((a: any) => ({
     id: a.user_id, name: nameById.get(a.user_id) ?? '', verified: a.verified, subscribed: a.plan_status === 'active',
     licensedStates: a.licensed_states, counties: a.counties, contactMethod: a.contact_method, languages: a.languages, explains: a.explains,
     advises: a.advises, speed: a.speed, bestLeadType: a.best_lead_type, lines: a.lines, monthlyCap: a.monthly_cap,
-    matchedThisMonth: (counts ?? []).filter((c: any) => c.agent_id === a.user_id).length,
+    matchedThisMonth: (counts ?? []).filter((c: any) => c.agent_id === a.user_id).length
+      + held.filter((p: any) => p.agent_id === a.user_id).length,
   }));
   const quiz = {
     state: ph.state, county: ph.county, coverage: ph.coverage, language: ph.language, contactMethod: ph.contact_method,
