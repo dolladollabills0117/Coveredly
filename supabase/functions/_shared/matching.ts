@@ -157,8 +157,8 @@ export function scoreAgent(ph: PolicyholderProfile, ag: AgentProfile, cfg = MATC
 }
 
 /**
- * Agents whose fit is within this many points of the best fit count as "about equally good".
- * Among them, the match goes to whoever has used the least of their monthly plan so far.
+ * When nobody reaches the 80% "great match" line, agents within this many points of the best
+ * fit count as about equally good. (At 80% or higher, every great-fit agent counts as equal.)
  */
 export const NEAR_TIE_POINTS = 5;
 
@@ -166,10 +166,11 @@ export const NEAR_TIE_POINTS = 5;
 const planUsed = (a: AgentProfile) => (a.monthlyCap > 0 ? a.matchedThisMonth / a.monthlyCap : 1);
 
 /**
- * Ranks every agent. Highest score wins (same as MAX + MATCH on the Matches tab), with one
- * fairness rule: agents within NEAR_TIE_POINTS of the best score are treated as equally good,
- * and the one who has used the least of their monthly plan goes first. A clearly better fit
- * always wins, and sharing never drops a match below the 80% "good match" line.
+ * Ranks every agent, with a fair-share rule:
+ *  - If any agents score 80% or higher, they are all great matches and count as equal. The one
+ *    who has used the least of their monthly plan (as a share of it) goes first.
+ *  - If nobody reaches 80%, agents within NEAR_TIE_POINTS of the best score are shared the same way.
+ * (The Google Sheet simply picks the highest score: MAX + MATCH on the Matches tab.)
  * Exact ties are broken by: same county first, then the agent with fewer matches this month.
  */
 export function rankAgents(ph: PolicyholderProfile, agents: AgentProfile[], cfg = MATCHING_CONFIG) {
@@ -190,7 +191,7 @@ export function rankAgents(ph: PolicyholderProfile, agents: AgentProfile[], cfg 
 
   const best = sorted[0];
   if (!best || best.score < 0) return sorted;
-  const floor = Math.max(best.score - NEAR_TIE_POINTS, best.score >= GOOD_MATCH_THRESHOLD ? GOOD_MATCH_THRESHOLD : -Infinity);
+  const floor = best.score >= GOOD_MATCH_THRESHOLD ? GOOD_MATCH_THRESHOLD : best.score - NEAR_TIE_POINTS;
   const near = sorted.filter((r) => r.score >= 0 && r.score >= floor);
   if (near.length < 2) return sorted;
   // Stable sort: same plan usage keeps the order above (higher score, then county).

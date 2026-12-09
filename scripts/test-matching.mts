@@ -77,16 +77,19 @@ assert.equal(scoreAgent({ ...ph, language: 'Korean' }, { ...base, languages: ['E
 assert.equal(scoreAgent({ ...ph, language: 'Korean' }, { ...base, languages: ['English', 'Korean'] }).score > 0, true);
 console.log('✓ matching formula matches the Google Sheet (16 checks)');
 console.log('✓ four-state + language matching (6 checks)');
-// ---- Fair share: agents within 5 points count as equally good; least of their plan used goes first
+// ---- Fair share: every agent at 80%+ counts as equal; least of their plan used goes first
 const close = { ...perfect, id: 'close', bestLeadType: 'Renewing soon' }; // 95
-const far = { ...perfect, id: 'far', speed: 'Same day' }; // 92.5, more than 5 behind
+const far = { ...perfect, id: 'far', speed: 'Same day' }; // 92.5, still a great match
 assert.equal(scoreAgent(ph, close).score, 95);
 assert.equal(rankAgents(ph, [{ ...perfect, monthlyCap: 24, matchedThisMonth: 10 }, { ...close, matchedThisMonth: 1 }])[0].agentId, 'close');
 assert.equal(rankAgents(ph, [{ ...perfect, monthlyCap: 24, matchedThisMonth: 10 }, { ...close, matchedThisMonth: 5 }])[0].agentId, 'p'); // close has used more of their plan
-assert.equal(rankAgents(ph, [{ ...perfect, monthlyCap: 24, matchedThisMonth: 20 }, far])[0].agentId, 'p'); // a clearly better fit still wins
+assert.equal(rankAgents(ph, [{ ...perfect, monthlyCap: 24, matchedThisMonth: 20 }, far])[0].agentId, 'far'); // any 80%+ agent counts as equal
+assert.equal(rankAgents(ph, [{ ...perfect, matchedThisMonth: 1 }, { ...base, id: 'low' }])[0].agentId, 'p'); // 57.5% agent never jumps ahead of a great match
+assert.equal(scoreAgent(ph, { ...base, bestLeadType: 'Ready to buy now' }).score, 62.5);
+assert.equal(rankAgents(ph, [{ ...base, id: 'b2', bestLeadType: 'Ready to buy now', matchedThisMonth: 3 }, base])[0].agentId, 'a'); // under 80%: within 5 points still shared
 assert.equal(rankAgents(ph, [close, perfect])[0].agentId, 'p'); // same plan use: better fit first
 assert.equal(rankAgents(ph, [{ ...perfect, matchedThisMonth: 6 }, close])[0].agentId, 'close'); // full agents are skipped
-console.log('✓ fair share between close fits (6 checks)');
+console.log('✓ fair share between great matches (9 checks)');
 // A brand-new lead (matched today, not contacted yet) doesn't count against staying in touch
 const fresh = computeStanding({ now, reviewScores: [], leads: [
   { status: 'active', matchedAt: ago(30), contactedAt: ago(29.9), lastTouchAt: ago(1) },

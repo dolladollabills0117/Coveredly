@@ -18,7 +18,7 @@ export default function Approvals() {
       <Eyebrow>Admin</Eyebrow>
       <H1 style={{ marginTop: 4 }}>Match approvals</H1>
       <Small style={{ marginTop: 6, marginBottom: space(6) }}>
-        Matches under 80% go to the policyholder first: they choose to match anyway or wait in the queue. The formula ranks every agent (hard rules: language, verified license, licensed in their state, under monthly cap, writes a line they need). Agents within 5 points of the best fit count as equally good, and the one who has used the least of their plan this month goes first. Suggestions waiting here count toward an agent's cap. Contact info is shared only after you approve.
+        Matches under 80% go to the policyholder first: they choose to match anyway or wait in the queue. The formula ranks every agent (hard rules: language, verified license, licensed in their state, under monthly cap, writes a line they need). Every agent at 80% or higher counts as an equally great match, and the one who has used the least of their plan this month goes first. Suggestions waiting here count toward an agent's cap. Contact info is shared only after you approve.
       </Small>
       {data && data.length === 0 && <Empty icon="checkmark-done-outline" title="All caught up" body="New policyholders will show up here as soon as they finish the quiz." />}
       <View style={{ gap: space(4) }}>
