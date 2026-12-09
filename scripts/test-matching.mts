@@ -89,7 +89,13 @@ assert.equal(scoreAgent(ph, { ...base, bestLeadType: 'Ready to buy now' }).score
 assert.equal(rankAgents(ph, [{ ...base, id: 'b2', bestLeadType: 'Ready to buy now', matchedThisMonth: 3 }, base])[0].agentId, 'a'); // under 80%: within 5 points still shared
 assert.equal(rankAgents(ph, [close, perfect])[0].agentId, 'p'); // same plan use: better fit first
 assert.equal(rankAgents(ph, [{ ...perfect, matchedThisMonth: 6 }, close])[0].agentId, 'close'); // full agents are skipped
-console.log('✓ fair share between great matches (9 checks)');
+// Final tie-breaker: whoever has waited longest since their last match (never matched goes first)
+const tieA = { ...perfect, id: 'recent', lastMatchedAt: '2026-12-08T10:00:00Z' };
+const tieB = { ...perfect, id: 'waiting', lastMatchedAt: '2026-11-02T10:00:00Z' };
+assert.equal(rankAgents(ph, [tieA, tieB])[0].agentId, 'waiting');
+assert.equal(rankAgents(ph, [tieA, tieB, { ...perfect, id: 'new', lastMatchedAt: null }])[0].agentId, 'new');
+assert.equal(rankAgents(ph, [{ ...tieB, matchedThisMonth: 1 }, tieA])[0].agentId, 'recent'); // plan share still comes first
+console.log('✓ fair share between great matches (12 checks)');
 // A brand-new lead (matched today, not contacted yet) doesn't count against staying in touch
 const fresh = computeStanding({ now, reviewScores: [], leads: [
   { status: 'active', matchedAt: ago(30), contactedAt: ago(29.9), lastTouchAt: ago(1) },

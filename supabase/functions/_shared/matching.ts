@@ -61,6 +61,8 @@ export interface AgentProfile {
   monthlyCap: number;
   /** Matches approved this month, plus earlier suggestions still waiting for approval (so no one goes over the cap). */
   matchedThisMonth: number;
+  /** When the agent last received an approved match (ISO date). Missing = never matched. Used only to break ties. */
+  lastMatchedAt?: string | null;
 }
 
 // ---------- The Key tab ----------
@@ -171,7 +173,8 @@ const planUsed = (a: AgentProfile) => (a.monthlyCap > 0 ? a.matchedThisMonth / a
  *    who has used the least of their monthly plan (as a share of it) goes first.
  *  - If nobody reaches 80%, agents within NEAR_TIE_POINTS of the best score are shared the same way.
  * (The Google Sheet simply picks the highest score: MAX + MATCH on the Matches tab.)
- * Exact ties are broken by: same county first, then the agent with fewer matches this month.
+ * Exact ties are broken by: same county first, then the agent with fewer matches this month,
+ * then whoever has waited longest since their last match (never matched counts as longest).
  */
 export function rankAgents(ph: PolicyholderProfile, agents: AgentProfile[], cfg = MATCHING_CONFIG) {
   const byId = new Map(agents.map((a) => [a.id, a]));
@@ -186,7 +189,9 @@ export function rankAgents(ph: PolicyholderProfile, agents: AgentProfile[], cfg 
       const cx = +serves(ax);
       const cy = +serves(ay);
       if (cy !== cx) return cy - cx;
-      return ax.matchedThisMonth - ay.matchedThisMonth;
+      if (ax.matchedThisMonth !== ay.matchedThisMonth) return ax.matchedThisMonth - ay.matchedThisMonth;
+      // Waited longest goes first. '' (never matched) sorts before any date.
+      return (ax.lastMatchedAt ?? '').localeCompare(ay.lastMatchedAt ?? '');
     });
 
   const best = sorted[0];

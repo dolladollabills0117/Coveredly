@@ -54,7 +54,7 @@ Any password works in demo mode. Profile → **Reset demo data** starts over.
 
 - **Hard rules** (agent is skipped if any fail): language matches, license verified, under the monthly cap, writes at least one line the person asked for, and **licensed in the person's state**. That last one is the location rule.
 - **Score out of 100:** coverage fit 25, contact method 20, explanation style 15, decision style 15, timing fit 10, speed 15 if they chose "Fast answers" (otherwise 5).
-- **Tie-breaker** (new): same county first, then whichever agent has fewer matches this month.
+- **Tie-breaker**: same county first, then whichever agent has fewer matches this month, then whoever has waited longest since their last approved match (an agent who has never been matched goes first).
 - **Fair share:** every agent at 80% or higher counts as an equally great match, and the one who has used the least of their monthly plan (as a share of it) goes first. If nobody reaches 80%, agents within 5 points of the best are shared the same way. The Google Sheet still simply picks the highest score.
 - **Cap safety:** suggestions waiting for approval count toward an agent's cap (first come, first served), and the database refuses any approval that would put an agent over their plan. Run migration `0008_fair_share_and_cap.sql` and redeploy `match-policyholder`.
 

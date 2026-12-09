@@ -248,6 +248,8 @@ function agentProfiles(d: DB, forPolicyholder?: string): AgentProfile[] {
       d.matches.filter((m) => m.agentId === a.userId && AGENT_VISIBLE.includes(m.status) && m.status !== 'replaced' && m.createdAt.startsWith(month)).length)
       + (forPolicyholder ? d.matches.filter((m) => m.agentId === a.userId && m.status === 'pending_approval'
         && m.policyholderId !== forPolicyholder && m.createdAt < cutoff).length : 0),
+    lastMatchedAt: d.matches.filter((m) => m.agentId === a.userId && AGENT_VISIBLE.includes(m.status))
+      .reduce<string | null>((last, m) => (!last || m.createdAt > last ? m.createdAt : last), null),
   }));
 }
 
