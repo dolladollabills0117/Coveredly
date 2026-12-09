@@ -39,3 +39,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Demos (owner's standing rule)
+
+There are two demos, and they must always be updated together. Whenever you edit or rebuild either demo, rebuild and publish BOTH:
+
+1. Run `scripts/build-demos.sh <scratchpad>/phone`. It rebuilds the GitHub Pages demo (`docs/index.html`, `docs/404.html`) and the one-page phone demo (`<scratchpad>/phone/coveredly-demo.html`).
+2. Commit and push `docs/` (GitHub Pages: https://dolladollabills0117.github.io/Coveredly/).
+3. Publish `coveredly-demo.html` with the Artifact tool to the existing phone demo link, https://claude.ai/artifact/3C9FZzWBJXJ7kkYY9Hjp2q (pass it as `url` so the link stays the same).
